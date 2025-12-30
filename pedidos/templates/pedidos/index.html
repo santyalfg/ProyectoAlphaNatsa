@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Pedidos - Ferretería</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #eee9e9ff 0%, #c2c2c2ff 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); padding: 30px; }
+        .auto-save-indicator { position: fixed; top: 20px; right: 20px; background: #28a745; color: white; padding: 10px 20px; border-radius: 8px; display: none; align-items: center; gap: 10px; z-index: 3000; animation: fadeInOut 2s ease-in-out; }
+        .auto-save-indicator.saving { background: #ffa502; display: flex; }
+        .auto-save-indicator.saved { background: #28a745; display: flex; }
+        .auto-save-indicator.error { background: #ff4757; display: flex; }
+        @keyframes fadeInOut { 0%, 100% { opacity: 0; } 10%, 90% { opacity: 1; } }
+        .draft-recovery-banner { background: #fff3cd; border: 2px solid #ffc107; border-radius: 10px; padding: 20px; margin-bottom: 20px; display: none; }
+        .draft-recovery-banner.show { display: block; }
+        .draft-recovery-banner h3 { color: #856404; margin-bottom: 10px; }
+        .draft-recovery-banner p { color: #856404; margin-bottom: 15px; }
+        .draft-recovery-banner button { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: 600; margin-right: 10px; }
+        .btn-recuperar { background: #28a745; color: white; }
+        .btn-descartar { background: #6c757d; color: white; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 15px; }
+        h1 { color: #333; font-size: 2em; }
+        h2 { color: #333; margin-bottom: 15px; font-size: 1.3em; }
+        .btn { padding: 12px 24px; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; transition: all 0.3s; font-weight: 600; text-decoration: none; display: inline-block; }
+        .btn-primary { background: #98151e; color: white; }
+        .btn-primary:hover { background: #7a1118; transform: translateY(-2px); }
+        .btn-secondary { background: #000000; color: white; }
+        .header-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+        .cliente-section { background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px; border: 2px solid #98151e; }
+        .cliente-seleccionado { background: #fff5f5; padding: 15px; border-radius: 8px; margin-top: 15px; border: 2px solid #98151e; }
+        .cliente-seleccionado h3 { color: #98151e; margin-bottom: 10px; }
+        .search-section { margin-bottom: 30px; }
+        .search-box { position: relative; }
+        #buscar-producto, #buscar-cliente { width: 100%; padding: 15px; font-size: 16px; border: 2px solid #ddd; border-radius: 8px; transition: border-color 0.3s; }
+        #buscar-producto:focus, #buscar-cliente:focus { outline: none; border-color: #98151e; }
+        #resultados-busqueda, #resultados-busqueda-cliente { position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid #ddd; border-radius: 8px; max-height: 300px; overflow-y: auto; z-index: 1000; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .resultado-item { padding: 12px 15px; cursor: pointer; border-bottom: 1px solid #f0f0f0; transition: background 0.2s; }
+        .resultado-item:hover { background: #f8f9fa; }
+        .carrito-section { margin-bottom: 30px; }
+        .carrito-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; background: #f8f9fa; border-radius: 8px; margin-bottom: 10px; }
+        .carrito-item-info { flex: 1; }
+        .carrito-item-nombre { font-weight: 600; color: #333; margin-bottom: 5px; }
+        .carrito-item-precio { color: #98151e; font-weight: 500; }
+        .carrito-item-controls { display: flex; align-items: center; gap: 10px; }
+        .cantidad-input { width: 80px; padding: 8px; text-align: center; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; }
+        .btn-eliminar { background: #ff4757; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; }
+        .total-section { background: #98151e; color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        .total-section h2 { font-size: 1.5em; margin-bottom: 10px; color: white; }
+        .total-amount { font-size: 2em; font-weight: bold; }
+        .btn-enviar { width: 100%; padding: 15px; background: #26de81; color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: 600; cursor: pointer; }
+        .btn-enviar:disabled { background: #ccc; cursor: not-allowed; }
+        .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); justify-content: center; align-items: center; z-index: 2000; padding: 20px; }
+        .modal-content { background: white; padding: 30px; border-radius: 15px; max-width: 700px; width: 100%; max-height: 90vh; overflow-y: auto; }
+        .distribuidor-group { background: #fff; padding: 20px; border-radius: 8px; margin-bottom: 15px; border: 2px solid #98151e; }
+        .distribuidor-group h3 { color: #98151e; margin-bottom: 15px; font-size: 1.1em; }
+        .distribuidor-mensaje { background: #f8f9fa; padding: 15px; border-radius: 5px; white-space: pre-wrap; font-family: monospace; margin-bottom: 10px; }
+        .btn-copiar-distribuidor { width: 100%; padding: 10px; background: #98151e; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        .btn-copiar { width: 100%; padding: 12px; background: #28a745; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; margin-bottom: 10px; }
+        .btn-limpiar { width: 100%; padding: 12px; background: #ffa502; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; margin-bottom: 10px; }
+        .btn-cerrar { width: 100%; padding: 12px; background: #ddd; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; }
+        .btn-ver-remision { width: 100%; padding: 12px; background: #28a745; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; margin-bottom: 10px; }
+        .empty-cart { text-align: center; padding: 40px; color: #999; }
+    </style>
+</head>
+<body>
+    <div class="auto-save-indicator" id="save-indicator"><span id="save-text">Guardando...</span></div>
+    <div class="container">
+        <div class="draft-recovery-banner" id="draft-banner">
+            <h3>📋 Pedido en progreso encontrado</h3>
+            <p>Tienes un pedido sin completar. ¿Deseas recuperarlo?</p>
+            <button class="btn-recuperar" onclick="recuperarBorrador()">Recuperar Pedido</button>
+            <button class="btn-descartar" onclick="descartarBorrador()">Descartar y Empezar Nuevo</button>
+        </div>
+        <div class="header">
+            <h1>Sistema de Pedidos - NATSA</h1>
+            <div class="header-buttons">
+                <a href="/historial/" class="btn btn-primary">Historial</a>
+                <a href="/productos/" class="btn btn-primary">Productos</a>
+                <a href="/clientes/" class="btn btn-secondary">Clientes</a>
+                <a href="/productos/importar/" class="btn btn-secondary">Importar Excel</a>
+            </div>
+        </div>
+        <div class="cliente-section">
+            <h2>Seleccionar Cliente</h2>
+            <div class="search-box">
+                <input type="text" id="buscar-cliente" placeholder="Buscar cliente..." autocomplete="off">
+                <div id="resultados-busqueda-cliente" style="display: none;"></div>
+            </div>
+            <div id="cliente-seleccionado-info"></div>
+        </div>
+        <div class="search-section">
+            <h2>Buscar Producto</h2>
+            <div class="search-box">
+                <input type="text" id="buscar-producto" placeholder="Escribe el nombre del producto..." autocomplete="off">
+                <div id="resultados-busqueda" style="display: none;"></div>
+            </div>
+        </div>
+        <div class="carrito-section">
+            <h2>Carrito de Pedido</h2>
+            <div id="carrito-items"><div class="empty-cart"><p>El carrito está vacío</p></div></div>
+        </div>
+        <div class="total-section">
+            <h2>Total del Pedido</h2>
+            <div class="total-amount">$<span id="total-pedido">0</span></div>
+        </div>
+        <button class="btn-enviar" id="btn-enviar-pedido" disabled>Generar Pedido y Remisión</button>
+    </div>
+    <div class="modal" id="mensaje-modal">
+        <div class="modal-content">
+            <h2>Pedido Generado Exitosamente</h2>
+            <div id="mensaje-distribuidores"></div>
+            <button class="btn-copiar" id="btn-copiar-todos">Copiar Todos los Mensajes</button>
+            <button class="btn-ver-remision" id="btn-ver-remision" style="display: none;">Ver Remisión</button>
+            <button class="btn-limpiar" id="btn-limpiar-pedido">Limpiar y Nuevo Pedido</button>
+            <button class="btn-cerrar" id="btn-cerrar-modal">Mantener y Cerrar</button>
+        </div>
+    </div>
+    <script>
+        let carrito = [], clienteSeleccionado = null, remisionId = null, mensajesDistribuidores = {}, timeoutBusqueda = null, autoSaveTimeout = null;
+        
+        function formatearPrecio(p) { return Math.round(p).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+        
+        function mostrarIndicador(tipo, texto) {
+            const ind = document.getElementById('save-indicator'), txt = document.getElementById('save-text');
+            ind.className = 'auto-save-indicator ' + tipo; txt.textContent = texto;
+            setTimeout(() => ind.className = 'auto-save-indicator', 2000);
+        }
+        
+        function autoGuardarBorrador() {
+            clearTimeout(autoSaveTimeout);
+            autoSaveTimeout = setTimeout(async () => {
+                if (carrito.length === 0 && !clienteSeleccionado) return;
+                mostrarIndicador('saving', 'Guardando...');
+                try {
+                    const res = await fetch('/api/borrador/guardar/', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ cliente_id: clienteSeleccionado?.id || null, cliente_nombre: clienteSeleccionado?.nombre || '', carrito })
+                    });
+                    const data = await res.json();
+                    data.success ? mostrarIndicador('saved', '✓ Guardado') : mostrarIndicador('error', '✗ Error');
+                } catch { mostrarIndicador('error', '✗ Error'); }
+            }, 2000);
+        }
+        
+        async function verificarBorrador() {
+            try {
+                const res = await fetch('/api/borrador/cargar/'), data = await res.json();
+                if (data.success && data.tiene_borrador) {
+                    window.borradorDisponible = data.borrador;
+                    document.getElementById('draft-banner').classList.add('show');
+                }
+            } catch (e) { console.error(e); }
+        }
+        
+        function recuperarBorrador() {
+            const b = window.borradorDisponible;
+            if (!b) return;
+            if (b.cliente) seleccionarCliente(b.cliente);
+            carrito = b.carrito || [];
+            actualizarCarrito();
+            document.getElementById('draft-banner').classList.remove('show');
+            mostrarIndicador('saved', '✓ Pedido recuperado');
+        }
+        
+        async function descartarBorrador() {
+            try {
+                await fetch('/api/borrador/eliminar/', { method: 'POST' });
+                document.getElementById('draft-banner').classList.remove('show');
+                window.borradorDisponible = null;
+            } catch (e) { console.error(e); }
+        }
+        
+        async function eliminarBorradorDespuesDeCrear() {
+            try { await fetch('/api/borrador/eliminar/', { method: 'POST' }); } catch (e) { console.error(e); }
+        }
+        
+        document.getElementById('buscar-cliente').addEventListener('input', e => {
+            clearTimeout(timeoutBusqueda);
+            const q = e.target.value;
+            if (q.length < 2) { document.getElementById('resultados-busqueda-cliente').style.display = 'none'; return; }
+            timeoutBusqueda = setTimeout(() => fetch(`/buscar-clientes/?q=${encodeURIComponent(q)}`).then(r => r.json()).then(mostrarResultadosClientes), 300);
+        });
+        
+        function mostrarResultadosClientes(cs) {
+            const c = document.getElementById('resultados-busqueda-cliente');
+            if (cs.length === 0) { c.style.display = 'none'; return; }
+            c.innerHTML = cs.map(x => `<div class="resultado-item" onclick='seleccionarCliente(${JSON.stringify(x)})'><div><strong>${x.nombre}</strong></div><div style="color: #666; font-size: 0.9em;">${x.ciudad}</div></div>`).join('');
+            c.style.display = 'block';
+        }
+        
+        function seleccionarCliente(c) {
+            clienteSeleccionado = c;
+            document.getElementById('buscar-cliente').value = '';
+            document.getElementById('resultados-busqueda-cliente').style.display = 'none';
+            document.getElementById('cliente-seleccionado-info').innerHTML = `<div class="cliente-seleccionado"><h3>Cliente Seleccionado</h3><p><strong>${c.nombre}</strong></p><p>Ciudad: ${c.ciudad}</p><button class="btn btn-secondary" style="margin-top: 10px; padding: 8px 16px;" onclick="limpiarCliente()">Cambiar Cliente</button></div>`;
+            autoGuardarBorrador();
+        }
+        
+        function limpiarCliente() { clienteSeleccionado = null; document.getElementById('cliente-seleccionado-info').innerHTML = ''; autoGuardarBorrador(); }
+        
+        document.getElementById('buscar-producto').addEventListener('input', e => {
+            clearTimeout(timeoutBusqueda);
+            const q = e.target.value;
+            if (q.length < 2) { document.getElementById('resultados-busqueda').style.display = 'none'; return; }
+            timeoutBusqueda = setTimeout(() => fetch(`/buscar-productos/?q=${encodeURIComponent(q)}`).then(r => r.json()).then(mostrarResultados), 300);
+        });
+        
+        function mostrarResultados(ps) {
+            const c = document.getElementById('resultados-busqueda');
+            if (ps.length === 0) { c.style.display = 'none'; return; }
+            c.innerHTML = ps.map(p => `<div class="resultado-item" data-id="${p.id}" data-nombre="${p.nombre}" data-precio="${p.precio_venta}"><div><strong>${p.nombre}</strong></div><div style="color: #98151e; font-weight: 600;">$${formatearPrecio(p.precio_venta)}</div></div>`).join('');
+            c.querySelectorAll('.resultado-item').forEach(i => i.addEventListener('click', function() { agregarAlCarrito(parseInt(this.dataset.id), this.dataset.nombre, parseFloat(this.dataset.precio)); }));
+            c.style.display = 'block';
+        }
+        
+        function agregarAlCarrito(id, nombre, precio) {
+            const e = carrito.find(i => i.id === id);
+            e ? e.cantidad++ : carrito.push({ id, nombre, precio, cantidad: 1 });
+            document.getElementById('buscar-producto').value = '';
+            document.getElementById('resultados-busqueda').style.display = 'none';
+            actualizarCarrito(); autoGuardarBorrador();
+        }
+        
+        function actualizarCarrito() {
+            const c = document.getElementById('carrito-items');
+            if (carrito.length === 0) {
+                c.innerHTML = '<div class="empty-cart"><p>El carrito está vacío</p></div>';
+                document.getElementById('btn-enviar-pedido').disabled = true;
+                document.getElementById('total-pedido').textContent = '0';
+                return;
+            }
+            c.innerHTML = carrito.map((i, x) => `<div class="carrito-item"><div class="carrito-item-info"><div class="carrito-item-nombre">${i.nombre}</div><div class="carrito-item-precio">$${formatearPrecio(i.precio)} c/u</div></div><div class="carrito-item-controls"><input type="number" class="cantidad-input" value="${i.cantidad}" min="0.1" step="0.5" onchange="actualizarCantidad(${x}, this.value)"><button class="btn-eliminar" onclick="eliminarItem(${x})">Eliminar</button></div></div>`).join('');
+            const t = carrito.reduce((s, i) => s + (i.precio * i.cantidad), 0);
+            document.getElementById('total-pedido').textContent = formatearPrecio(t);
+            document.getElementById('btn-enviar-pedido').disabled = false;
+        }
+        
+        function actualizarCantidad(i, c) { carrito[i].cantidad = parseFloat(c) || 0.1; actualizarCarrito(); autoGuardarBorrador(); }
+        function eliminarItem(i) { carrito.splice(i, 1); actualizarCarrito(); autoGuardarBorrador(); }
+        
+        document.getElementById('btn-enviar-pedido').addEventListener('click', function() {
+            if (!clienteSeleccionado) { alert('Selecciona un cliente'); return; }
+            fetch('/crear-pedido/', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ cliente_id: clienteSeleccionado.id, items: carrito.map(i => ({ producto_id: i.id, cantidad: i.cantidad })), total: carrito.reduce((s, i) => s + (i.precio * i.cantidad), 0) })
+            }).then(r => r.json()).then(d => {
+                if (d.success) {
+                    remisionId = d.remision_id; mensajesDistribuidores = d.mensajes_distribuidores;
+                    eliminarBorradorDespuesDeCrear();
+                    let h = '<h3>Mensajes por Distribuidor:</h3>';
+                    for (const [dist, msg] of Object.entries(mensajesDistribuidores)) h += `<div class="distribuidor-group"><h3>${dist}</h3><div class="distribuidor-mensaje">${msg}</div><button class="btn-copiar-distribuidor" onclick="copiarMensajeDistribuidor('${dist}')">Copiar Mensaje</button></div>`;
+                    document.getElementById('mensaje-distribuidores').innerHTML = h;
+                    if (remisionId) document.getElementById('btn-ver-remision').style.display = 'block';
+                    document.getElementById('mensaje-modal').style.display = 'flex';
+                }
+            });
+        });
+        
+        function copiarMensajeDistribuidor(d) { navigator.clipboard.writeText(mensajesDistribuidores[d]).then(() => alert(`Mensaje de ${d} copiado`)); }
+        
+        document.getElementById('btn-copiar-todos').addEventListener('click', function() {
+            const t = Object.entries(mensajesDistribuidores).map(([d, m]) => `${d}:\n${m}`).join('\n\n');
+            navigator.clipboard.writeText(t).then(() => { this.textContent = 'Copiado'; setTimeout(() => this.textContent = 'Copiar Todos los Mensajes', 2000); });
+        });
+        
+        document.getElementById('btn-ver-remision').addEventListener('click', () => remisionId && window.open(`/remision/${remisionId}/`, '_blank'));
+        document.getElementById('btn-cerrar-modal').addEventListener('click', () => document.getElementById('mensaje-modal').style.display = 'none');
+        document.getElementById('btn-limpiar-pedido').addEventListener('click', function() {
+            if (confirm('¿Limpiar todo?')) {
+                document.getElementById('mensaje-modal').style.display = 'none';
+                carrito = []; limpiarCliente(); actualizarCarrito(); remisionId = null; mensajesDistribuidores = {};
+            }
+        });
+        
+        document.addEventListener('click', e => { if (!e.target.closest('.search-box')) { document.getElementById('resultados-busqueda').style.display = 'none'; document.getElementById('resultados-busqueda-cliente').style.display = 'none'; } });
+        
+        verificarBorrador();
+    </script>
+</body>
+</html>
