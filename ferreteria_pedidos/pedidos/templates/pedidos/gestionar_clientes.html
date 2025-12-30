@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Clientes - Ferretería</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #eee9e9ff 0%, #c2c2c2ff 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 30px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 2em;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: #98151e;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #7a1118;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: #26de81;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #20bf6b;
+        }
+        
+        .btn-danger {
+            background: #ff4757;
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+        
+        .btn-danger:hover {
+            background: #ff3838;
+        }
+        
+        .btn-edit {
+            background: #ffa502;
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+            margin-right: 5px;
+        }
+        
+        .btn-edit:hover {
+            background: #ff8c00;
+        }
+        
+        .btn-info {
+            background: #3498db;
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+            margin-right: 5px;
+        }
+        
+        .btn-info:hover {
+            background: #2980b9;
+        }
+        
+        .clientes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .cliente-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s;
+        }
+        
+        .cliente-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-color: #98151e;
+        }
+        
+        .cliente-nombre {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .cliente-info {
+            margin: 8px 0;
+            color: #666;
+            font-size: 0.95em;
+        }
+        
+        .cliente-info strong {
+            color: #333;
+        }
+        
+        .cliente-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 1.5em;
+            color: #333;
+        }
+        
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #98151e;
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+        
+        .historial-pedidos {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .historial-pedidos h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .pedido-item {
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        /* ESTILOS PARA LA BARRA DE BUSQUEDA */
+        .search-section {
+            margin-bottom: 25px;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #98151e;
+            box-shadow: 0 0 10px rgba(152, 21, 30, 0.1);
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-size: 1.1em;
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .clientes-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Gestion de Clientes</h1>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <a href="/" class="btn btn-primary">Volver a Pedidos</a>
+                <button class="btn btn-success" id="btn-nuevo-cliente">+ Nuevo Cliente</button>
+            </div>
+        </div>
+        
+        <!-- BARRA DE BUSQUEDA -->
+        <div class="search-section">
+            <input 
+                type="text" 
+                id="buscar-cliente-input" 
+                class="search-input"
+                placeholder="Buscar por nombre, ciudad o telefono..."
+                autocomplete="off"
+            >
+        </div>
+        
+        <div id="clientes-container" class="clientes-grid">
+            <div class="empty-state">
+                <div class="empty-state-icon">⏳</div>
+                <p>Cargando clientes...</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal Crear/Editar Cliente -->
+    <div class="modal" id="modal-cliente">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modal-title">Nuevo Cliente</h2>
+                <button class="btn-close" id="btn-cerrar-modal">×</button>
+            </div>
+            
+            <form id="form-cliente">
+                <input type="hidden" id="cliente-id">
+                
+                <div class="form-group">
+                    <label for="nombre">Nombre del Cliente *</label>
+                    <input type="text" id="nombre" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="ciudad">Ciudad *</label>
+                    <input type="text" id="ciudad" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="telefono">Teléfono *</label>
+                    <input type="tel" id="telefono" required>
+                </div>
+                
+                <button type="submit" class="btn btn-success" style="width: 100%;">
+                    Guardar Cliente
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Modal Detalle Cliente -->
+    <div class="modal" id="modal-detalle">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Detalle del Cliente</h2>
+                <button class="btn-close" onclick="cerrarModalDetalle()">×</button>
+            </div>
+            <div id="detalle-content"></div>
+        </div>
+    </div>
+
+    <script>
+        let clientes = [];
+        let clientesFiltrados = [];
+        let editandoId = null;
+        
+        cargarClientes();
+        
+        document.getElementById('btn-nuevo-cliente').addEventListener('click', abrirModalNuevo);
+        document.getElementById('btn-cerrar-modal').addEventListener('click', cerrarModal);
+        document.getElementById('form-cliente').addEventListener('submit', guardarCliente);
+        
+        // BUSQUEDA EN TIEMPO REAL
+        document.getElementById('buscar-cliente-input').addEventListener('input', function(e) {
+            const query = e.target.value.toLowerCase().trim();
+            
+            if (query === '') {
+                clientesFiltrados = clientes;
+            } else {
+                clientesFiltrados = clientes.filter(c => {
+                    return (
+                        c.nombre.toLowerCase().includes(query) ||
+                        c.ciudad.toLowerCase().includes(query) ||
+                        c.telefono.toLowerCase().includes(query)
+                    );
+                });
+            }
+            
+            mostrarClientes();
+        });
+        
+        async function cargarClientes() {
+            try {
+                const response = await fetch('/api/clientes/listar/');
+                clientes = await response.json();
+                clientesFiltrados = clientes;
+                mostrarClientes();
+            } catch (error) {
+                console.error('Error al cargar clientes:', error);
+            }
+        }
+        
+        function mostrarClientes() {
+            const container = document.getElementById('clientes-container');
+            
+            if (clientesFiltrados.length === 0) {
+                const query = document.getElementById('buscar-cliente-input').value;
+                if (query) {
+                    container.innerHTML = `
+                        <div class="no-results">
+                            <h3>No se encontraron clientes</h3>
+                            <p>No hay clientes que coincidan con "${query}"</p>
+                        </div>
+                    `;
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">Usuarios</div>
+                            <h3>No hay clientes registrados</h3>
+                            <p>Comienza agregando tu primer cliente</p>
+                        </div>
+                    `;
+                }
+                return;
+            }
+            
+            container.innerHTML = clientesFiltrados.map(c => `
+                <div class="cliente-card">
+                    <div class="cliente-nombre">${c.nombre}</div>
+                    
+                    <div class="cliente-info">
+                        <strong>Ciudad:</strong> ${c.ciudad}
+                    </div>
+                    
+                    <div class="cliente-info">
+                        <strong>Telefono:</strong> ${c.telefono}
+                    </div>
+                    
+                    <div class="cliente-actions">
+                        <button class="btn btn-info" onclick="verDetalle(${c.id})">
+                            Historial
+                        </button>
+                        <button class="btn btn-edit" onclick="editarCliente(${c.id})">
+                            Editar
+                        </button>
+                        <button class="btn btn-danger" onclick="eliminarCliente(${c.id}, '${c.nombre.replace(/'/g, "\\'")}')">
+                            Eliminar
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function abrirModalNuevo() {
+            editandoId = null;
+            document.getElementById('modal-title').textContent = 'Nuevo Cliente';
+            document.getElementById('form-cliente').reset();
+            document.getElementById('cliente-id').value = '';
+            document.getElementById('modal-cliente').style.display = 'flex';
+        }
+        
+        function editarCliente(id) {
+            const cliente = clientes.find(c => c.id === id);
+            if (!cliente) return;
+            
+            editandoId = id;
+            document.getElementById('modal-title').textContent = 'Editar Cliente';
+            document.getElementById('cliente-id').value = id;
+            document.getElementById('nombre').value = cliente.nombre;
+            document.getElementById('ciudad').value = cliente.ciudad;
+            document.getElementById('telefono').value = cliente.telefono;
+            document.getElementById('modal-cliente').style.display = 'flex';
+        }
+        
+        function cerrarModal() {
+            document.getElementById('modal-cliente').style.display = 'none';
+            editandoId = null;
+        }
+        
+        function cerrarModalDetalle() {
+            document.getElementById('modal-detalle').style.display = 'none';
+        }
+        
+        async function guardarCliente(e) {
+            e.preventDefault();
+            
+            const datos = {
+                nombre: document.getElementById('nombre').value,
+                ciudad: document.getElementById('ciudad').value,
+                telefono: document.getElementById('telefono').value
+            };
+            
+            try {
+                let response;
+                if (editandoId) {
+                    response = await fetch(`/api/clientes/${editandoId}/editar/`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(datos)
+                    });
+                } else {
+                    response = await fetch('/api/clientes/crear/', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(datos)
+                    });
+                }
+                
+                const result = await response.json();
+                if (result.success) {
+                    cerrarModal();
+                    await cargarClientes();
+                    alert(editandoId ? 'Cliente actualizado exitosamente' : 'Cliente creado exitosamente');
+                }
+            } catch (error) {
+                console.error('Error al guardar cliente:', error);
+                alert('Error al guardar el cliente');
+            }
+        }
+        
+        async function eliminarCliente(id, nombre) {
+            if (!confirm(`¿Estás seguro de eliminar el cliente "${nombre}"?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/clientes/${id}/eliminar/`, {
+                    method: 'DELETE'
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    await cargarClientes();
+                    alert('Cliente eliminado exitosamente');
+                }
+            } catch (error) {
+                console.error('Error al eliminar cliente:', error);
+                alert('Error al eliminar el cliente');
+            }
+        }
+        
+        async function verDetalle(id) {
+            try {
+                const response = await fetch(`/api/clientes/${id}/detalle/`);
+                const data = await response.json();
+                
+                let html = `
+                    <div style="margin-bottom: 20px;">
+                        <h3>${data.cliente.nombre}</h3>
+                        <p><strong>Ciudad:</strong> ${data.cliente.ciudad}</p>
+                        <p><strong>Teléfono:</strong> ${data.cliente.telefono}</p>
+                    </div>
+                `;
+                
+                if (data.pedidos.length > 0) {
+                    html += '<div class="historial-pedidos"><h3>Últimos Pedidos</h3>';
+                    data.pedidos.forEach(p => {
+                        html += `
+                            <div class="pedido-item">
+                                <div>
+                                    <strong>Pedido #${p.id}</strong><br>
+                                    ${p.fecha} - Total: ${p.total}
+                                </div>
+                                ${p.tiene_remision ? '<span style="color: green;">✓ Con remisión</span>' : ''}
+                            </div>
+                        `;
+                    });
+                    html += '</div>';
+                } else {
+                    html += '<p style="color: #999;">No hay pedidos registrados</p>';
+                }
+                
+                document.getElementById('detalle-content').innerHTML = html;
+                document.getElementById('modal-detalle').style.display = 'flex';
+            } catch (error) {
+                console.error('Error al cargar detalle:', error);
+            }
+        }
+        
+        document.getElementById('modal-cliente').addEventListener('click', function(e) {
+            if (e.target === this) cerrarModal();
+        });
+        
+        document.getElementById('modal-detalle').addEventListener('click', function(e) {
+            if (e.target === this) cerrarModalDetalle();
+        });
+    </script>
+</body>
+</html>

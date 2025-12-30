@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remisión #{{ remision.numero_remision }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        .remision-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        
+        .header-remision {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #000;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-placeholder {
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+            border-radius: 5px;
+            text-align: center;
+            line-height: 1.2;
+            padding: 5px;
+        }
+        
+        .empresa-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .empresa-nombre {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .empresa-detalle {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .fecha-remision {
+            text-align: right;
+        }
+        
+        .fecha-remision p {
+            margin: 3px 0;
+            font-size: 13px;
+        }
+        
+        .numero-remision {
+            background: #fff;
+            border: 2px solid #000;
+            padding: 8px 15px;
+            margin-top: 8px;
+            font-weight: bold;
+            font-size: 15px;
+        }
+        
+        .datos-cliente {
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .datos-cliente-titulo {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        
+        .datos-cliente p {
+            margin: 3px 0;
+            font-size: 13px;
+        }
+        
+        .datos-cliente strong {
+            display: inline-block;
+            width: 80px;
+            font-size: 13px;
+        }
+        
+        .tabla-productos {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        .tabla-productos thead {
+            background: #f8f9fa;
+        }
+        
+        .tabla-productos th {
+            padding: 10px 8px;
+            text-align: left;
+            border: 1px solid #000;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        
+        .tabla-productos td {
+            padding: 8px;
+            border: 1px solid #000;
+            font-size: 12px;
+        }
+        
+        .tabla-productos tbody tr {
+            height: 35px;
+        }
+        
+        .tabla-productos .col-cantidad {
+            width: 10%;
+            text-align: center;
+        }
+        
+        .tabla-productos .col-descripcion {
+            width: 50%;
+        }
+        
+        .tabla-productos .col-precio {
+            width: 20%;
+            text-align: right;
+        }
+        
+        .tabla-productos .col-total {
+            width: 20%;
+            text-align: right;
+        }
+        
+        .fila-vacia {
+            background: white;
+        }
+        
+        .fila-producto {
+            background: #fafafa;
+        }
+        
+        .total-section {
+            text-align: right;
+            margin-top: 15px;
+        }
+        
+        .total-label {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .total-box {
+            display: inline-block;
+            background: #ffffff;
+            color: #000000;
+            padding: 12px 30px;
+            font-size: 22px;
+            font-weight: bold;
+            border: 2px solid #000;
+            border-radius: 5px;
+        }
+        
+        .botones-accion {
+            margin-top: 30px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .btn-imprimir {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-imprimir:hover {
+            background: #218838;
+        }
+        
+        .btn-descargar {
+            background: #007bff;
+            color: white;
+        }
+        
+        .btn-descargar:hover {
+            background: #0056b3;
+        }
+        
+        .btn-cerrar {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-cerrar:hover {
+            background: #545b62;
+        }
+        
+        /* ========== ESTILOS CRÍTICOS PARA IMPRESIÓN ========== */
+        @media print {
+            /* Resetear estilos de página */
+            @page {
+                size: letter;
+                margin: 0.5in 0.5in 0.5in 0.5in;
+            }
+            
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+            
+            .remision-container {
+                box-shadow: none;
+                padding: 0;
+                margin: 0;
+                max-width: 100%;
+            }
+            
+            /* Ocultar botones */
+            .botones-accion {
+                display: none !important;
+            }
+            
+            /* Optimización del header */
+            .header-remision {
+                margin-bottom: 15px;
+                padding-bottom: 10px;
+                page-break-after: avoid;
+            }
+            
+            .logo-placeholder {
+                width: 60px;
+                height: 60px;
+                font-size: 9px;
+            }
+            
+            .empresa-nombre {
+                font-size: 20px;
+            }
+            
+            .empresa-detalle {
+                font-size: 11px;
+            }
+            
+            .fecha-remision p {
+                font-size: 12px;
+            }
+            
+            .numero-remision {
+                padding: 6px 12px;
+                font-size: 14px;
+            }
+            
+            /* Datos del cliente compactos */
+            .datos-cliente {
+                margin-bottom: 15px;
+                page-break-after: avoid;
+            }
+            
+            .datos-cliente p {
+                font-size: 12px;
+                margin: 2px 0;
+            }
+            
+            /* Tabla optimizada */
+            .tabla-productos {
+                margin-bottom: 15px;
+            }
+            
+            .tabla-productos th {
+                padding: 8px 6px;
+                font-size: 12px;
+            }
+            
+            .tabla-productos td {
+                padding: 6px;
+                font-size: 11px;
+            }
+            
+            .tabla-productos tbody tr {
+                height: 30px;
+            }
+            
+            /* CRÍTICO: Evitar saltos de página */
+            .tabla-productos {
+                page-break-inside: auto;
+            }
+            
+            .tabla-productos thead {
+                page-break-after: avoid;
+            }
+            
+            .tabla-productos tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
+            }
+            
+            .tabla-productos tbody tr:last-child {
+                page-break-after: avoid;
+            }
+            
+            /* Total compacto */
+            .total-section {
+                margin-top: 10px;
+                page-break-before: avoid;
+                page-break-inside: avoid;
+            }
+            
+            .total-label {
+                font-size: 13px;
+            }
+            
+            .total-box {
+                padding: 10px 25px;
+                font-size: 20px;
+            }
+            
+            /* Forzar todo en una página si es posible */
+            .remision-container {
+                page-break-inside: avoid;
+            }
+            
+            /* Ajustar filas vacías para no desperdiciar espacio */
+            .fila-vacia td {
+                padding: 4px 6px !important;
+                font-size: 10px;
+            }
+        }
+        
+        /* Estilos responsive para pantalla */
+        @media (max-width: 768px) {
+            .remision-container {
+                padding: 20px;
+            }
+            
+            .header-remision {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .fecha-remision {
+                text-align: left;
+            }
+            
+            .tabla-productos {
+                font-size: 11px;
+            }
+            
+            .tabla-productos th,
+            .tabla-productos td {
+                padding: 6px 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="remision-container">
+        
+        <!-- ========== ENCABEZADO CON LOGO Y FECHA ========== -->
+        <div class="header-remision">
+            
+            <!-- LADO IZQUIERDO: Logo y nombre de empresa -->
+            <div class="logo-section">
+                
+                
+                <!-- Información de la empresa -->
+                <div class="empresa-info">
+                    <div class="empresa-nombre">NATSA</div>
+                    <div class="empresa-detalle">Distribuidora</div>
+                </div>
+            </div>
+            
+            <!-- LADO DERECHO: Fecha y número de remisión -->
+            <div class="fecha-remision">
+                <p id="fecha-actual"></p>
+                <div class="numero-remision">
+                    Nº de Remisión <span id="numero-remision">{{ remision.numero_remision }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ========== DATOS DEL CLIENTE ========== -->
+        <div class="datos-cliente">
+            <div class="datos-cliente-titulo">FACTURAR A:</div>
+            <p><strong>Nombre:</strong> {{ remision.cliente.nombre }}</p>
+            <p><strong>Ciudad:</strong> {{ remision.cliente.ciudad }}</p>
+            <p><strong>Teléfono:</strong> {{ remision.cliente.telefono }}</p>
+        </div>
+        
+        <!-- ========== TABLA DE PRODUCTOS ========== -->
+        <table class="tabla-productos">
+            <thead>
+                <tr>
+                    <th class="col-cantidad">CANT.</th>
+                    <th class="col-descripcion">DESCRIPCIÓN</th>
+                    <th class="col-precio">PRECIO UNIT.</th>
+                    <th class="col-total">TOTAL</th>
+                </tr>
+            </thead>
+            <tbody id="tabla-body">
+                <!-- Los productos se cargan con JavaScript -->
+            </tbody>
+        </table>
+        
+        <!-- ========== TOTAL FINAL ========== -->
+        <div class="total-section">
+            <div class="total-label">TOTAL</div>
+            <div class="total-box" id="total-final">{{ remision.total }}</div>
+        </div>
+        
+        <!-- ========== BOTONES DE ACCIÓN ========== -->
+        <div class="botones-accion">
+            <button class="btn btn-imprimir" onclick="window.print()">🖨️ Imprimir</button>
+            <button class="btn btn-descargar" onclick="descargarPDF()">📄 Descargar PDF</button>
+            <button class="btn btn-cerrar" onclick="window.close()">✕ Cerrar</button>
+        </div>
+        
+    </div>
+
+    <script>
+        // Cargar datos de la remisión
+        const remisionId = {{ remision.id }};
+        
+        // Función para formatear precios (sin decimales, con separador de miles)
+        function formatearPrecio(precio) {
+            return Math.round(precio).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+        
+        // Mostrar fecha actual
+        const fechaActual = new Date();
+        const fechaFormateada = fechaActual.toLocaleDateString('es-CO', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+        });
+        document.getElementById('fecha-actual').textContent = fechaFormateada;
+        
+        // Cargar productos de la remisión
+        function cargarProductos() {
+            const productos = [
+                {% for detalle in remision.pedido.detalles.all %}
+                {
+                    cantidad: {{ detalle.cantidad }},
+                    descripcion: "{{ detalle.producto.nombre }}",
+                    precio: {{ detalle.precio_unitario }},
+                    total: {{ detalle.subtotal }}
+                },
+                {% endfor %}
+            ];
+            
+            const tbody = document.getElementById('tabla-body');
+            
+            // Agregar productos reales
+            productos.forEach(prod => {
+                const tr = document.createElement('tr');
+                tr.className = 'fila-producto';
+                tr.innerHTML = `
+                    <td class="col-cantidad">${prod.cantidad}</td>
+                    <td class="col-descripcion"><strong>${prod.descripcion}</strong></td>
+                    <td class="col-precio">$${formatearPrecio(prod.precio)}</td>
+                    <td class="col-total">$${formatearPrecio(prod.total)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            // Calcular cuántas filas vacías agregar
+            // Solo agregamos filas vacías si hay MUY pocos productos (menos de 8)
+            // Esto evita que el documento se extienda innecesariamente
+            const filasMinimas = 8;
+            const filasVacias = Math.max(filasMinimas - productos.length, 0);
+            
+            for (let i = 0; i < filasVacias; i++) {
+                const tr = document.createElement('tr');
+                tr.className = 'fila-vacia';
+                tr.innerHTML = `
+                    <td class="col-cantidad"></td>
+                    <td class="col-descripcion"></td>
+                    <td class="col-precio">-</td>
+                    <td class="col-total">-</td>
+                `;
+                tbody.appendChild(tr);
+            }
+            
+            // Formatear el total final
+            const totalFinal = {{ remision.total }};
+            document.getElementById('total-final').textContent = '$' + formatearPrecio(totalFinal);
+        }
+        
+        function descargarPDF() {
+            window.location.href = `/remision/${remisionId}/pdf/`;
+        }
+        
+        // Optimización para impresión
+        window.onbeforeprint = function() {
+            console.log('Preparando impresión...');
+        };
+        
+        window.onafterprint = function() {
+            console.log('Impresión completada');
+        };
+        
+        // Cargar productos al inicio
+        cargarProductos();
+    </script>
+</body>
+</html>

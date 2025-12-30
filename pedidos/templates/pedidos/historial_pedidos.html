@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historial de Pedidos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #eee9e9ff 0%, #c2c2c2ff 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 30px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 2em;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: #98151e;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #7a1118;
+            transform: translateY(-2px);
+        }
+        
+        .btn-info {
+            background: #3498db;
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+        
+        .btn-info:hover {
+            background: #2980b9;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .tabla-pedidos {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .tabla-pedidos thead {
+            background: #98151e;
+            color: white;
+        }
+        
+        .tabla-pedidos th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .tabla-pedidos td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .tabla-pedidos tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-secondary {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .modal-title {
+            font-size: 1.5em;
+            color: #333;
+        }
+        
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .detalle-section {
+            margin: 20px 0;
+        }
+        
+        .detalle-section h3 {
+            color: #98151e;
+            margin-bottom: 15px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .info-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .info-item strong {
+            display: block;
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        
+        .info-item span {
+            color: #333;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+        
+        .productos-detalle {
+            margin: 20px 0;
+        }
+        
+        .producto-detalle-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .producto-detalle-info {
+            flex: 1;
+        }
+        
+        .producto-detalle-nombre {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .producto-detalle-distribuidor {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .producto-detalle-precios {
+            text-align: right;
+        }
+        
+        .distribuidor-group {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 2px solid #98151e;
+        }
+        
+        .distribuidor-group h4 {
+            color: #98151e;
+            margin-bottom: 15px;
+        }
+        
+        .distribuidor-mensaje {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            margin-bottom: 10px;
+        }
+        
+        .btn-copiar-distribuidor {
+            width: 100%;
+            padding: 10px;
+            background: #98151e;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .btn-copiar-distribuidor:hover {
+            background: #7a1118;
+        }
+        
+        .acciones-detalle {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        @media (max-width: 768px) {
+            .tabla-pedidos {
+                font-size: 14px;
+            }
+            
+            .tabla-pedidos th,
+            .tabla-pedidos td {
+                padding: 10px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Historial de Pedidos</h1>
+            <a href="/" class="btn btn-primary">Volver al Sistema de Pedidos</a>
+        </div>
+        
+        <table class="tabla-pedidos">
+            <thead>
+                <tr>
+                    <th>Pedido</th>
+                    <th>Fecha</th>
+                    <th>Cliente</th>
+                    <th>Total</th>
+                    <th>Remision</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="tabla-body">
+                <tr>
+                    <td colspan="6" class="empty-state">Cargando pedidos...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Modal Detalle -->
+    <div class="modal" id="modal-detalle">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modal-titulo">Detalle del Pedido</h2>
+                <button class="btn-close" onclick="cerrarModal()">×</button>
+            </div>
+            
+            <div id="detalle-content"></div>
+        </div>
+    </div>
+
+    <script>
+        let pedidos = [];
+        
+        // Función para formatear precios
+        function formatearPrecio(precio) {
+            return Math.round(precio).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+        
+        // Cargar pedidos
+        async function cargarPedidos() {
+            try {
+                const response = await fetch('/api/pedidos/listar/');
+                pedidos = await response.json();
+                mostrarPedidos();
+            } catch (error) {
+                console.error('Error al cargar pedidos:', error);
+            }
+        }
+        
+        function mostrarPedidos() {
+            const tbody = document.getElementById('tabla-body');
+            
+            if (pedidos.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="empty-state">No hay pedidos registrados</td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = pedidos.map(p => `
+                <tr>
+                    <td><strong>#${p.id}</strong></td>
+                    <td>${p.fecha}</td>
+                    <td>${p.cliente}</td>
+                    <td><strong>$${formatearPrecio(p.total)}</strong></td>
+                    <td>
+                        ${p.tiene_remision 
+                            ? '<span class="badge badge-success">Con Remision</span>' 
+                            : '<span class="badge badge-secondary">Sin Remision</span>'}
+                    </td>
+                    <td>
+                        <button class="btn btn-info" onclick="verDetalle(${p.id})">
+                            Ver Detalle
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        async function verDetalle(pedidoId) {
+            try {
+                const response = await fetch(`/api/pedidos/${pedidoId}/detalle/`);
+                const data = await response.json();
+                
+                let html = `
+                    <div class="detalle-section">
+                        <h3>Informacion del Pedido</h3>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <strong>Numero de Pedido</strong>
+                                <span>#${data.pedido.id}</span>
+                            </div>
+                            <div class="info-item">
+                                <strong>Fecha</strong>
+                                <span>${data.pedido.fecha}</span>
+                            </div>
+                            <div class="info-item">
+                                <strong>Cliente</strong>
+                                <span>${data.pedido.cliente}</span>
+                            </div>
+                            <div class="info-item">
+                                <strong>Total</strong>
+                                <span>$${formatearPrecio(data.pedido.total)}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="detalle-section productos-detalle">
+                        <h3>Productos</h3>
+                        ${data.productos.map(prod => `
+                            <div class="producto-detalle-item">
+                                <div class="producto-detalle-info">
+                                    <div class="producto-detalle-nombre">${prod.producto}</div>
+                                    <div class="producto-detalle-distribuidor">Distribuidor: ${prod.distribuidor || 'No especificado'}</div>
+                                </div>
+                                <div class="producto-detalle-precios">
+                                    <div>Cantidad: <strong>${prod.cantidad}</strong></div>
+                                    <div>Precio: $${formatearPrecio(prod.precio_unitario)}</div>
+                                    <div>Subtotal: <strong>$${formatearPrecio(prod.subtotal)}</strong></div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="detalle-section">
+                        <h3>Mensajes por Distribuidor</h3>
+                        ${Object.entries(data.mensajes_distribuidores).map(([dist, msg]) => `
+                            <div class="distribuidor-group">
+                                <h4>${dist}</h4>
+                                <div class="distribuidor-mensaje">${msg}</div>
+                                <button class="btn-copiar-distribuidor" onclick="copiarMensaje('${dist}', \`${msg.replace(/`/g, '\\`')}\`)">
+                                    Copiar Mensaje
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="acciones-detalle">
+                        ${data.pedido.tiene_remision 
+                            ? `<button class="btn btn-success" onclick="window.open('/remision/${data.pedido.remision_id}/', '_blank')" style="flex: 1;">Ver Remision</button>` 
+                            : ''}
+                        <button class="btn btn-primary" onclick="imprimirDetalle()" style="flex: 1;">Imprimir Detalle</button>
+                    </div>
+                `;
+                
+                document.getElementById('detalle-content').innerHTML = html;
+                document.getElementById('modal-titulo').textContent = `Detalle del Pedido #${pedidoId}`;
+                document.getElementById('modal-detalle').style.display = 'flex';
+            } catch (error) {
+                console.error('Error al cargar detalle:', error);
+                alert('Error al cargar el detalle del pedido');
+            }
+        }
+        
+        function copiarMensaje(distribuidor, mensaje) {
+            navigator.clipboard.writeText(mensaje).then(() => {
+                alert(`Mensaje de ${distribuidor} copiado al portapapeles`);
+            });
+        }
+        
+        function imprimirDetalle() {
+            window.print();
+        }
+        
+        function cerrarModal() {
+            document.getElementById('modal-detalle').style.display = 'none';
+        }
+        
+        // Cerrar modal al hacer clic fuera
+        document.getElementById('modal-detalle').addEventListener('click', function(e) {
+            if (e.target === this) {
+                cerrarModal();
+            }
+        });
+        
+        // Cargar pedidos al inicio
+        cargarPedidos();
+    </script>
+</body>
+</html>

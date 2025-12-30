@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Importar Productos Masivamente</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #eee9e9ff 0%, #c2c2c2ff 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 2em;
+        }
+        
+        h2 {
+            color: #98151e;
+            margin: 30px 0 15px 0;
+            font-size: 1.3em;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: #98151e;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #7a1118;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #000000;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #333333;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .btn-success:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .instrucciones {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 5px solid #98151e;
+            margin-bottom: 30px;
+        }
+        
+        .instrucciones h3 {
+            color: #98151e;
+            margin-bottom: 15px;
+        }
+        
+        .instrucciones ol {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+        
+        .instrucciones li {
+            margin-bottom: 10px;
+        }
+        
+        .formato-excel {
+            background: #fff5f5;
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px solid #98151e;
+            margin-bottom: 30px;
+        }
+        
+        .formato-excel table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .formato-excel th {
+            background: #98151e;
+            color: white;
+            padding: 10px;
+            text-align: left;
+            border: 1px solid #000;
+        }
+        
+        .formato-excel td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            background: white;
+        }
+        
+        .upload-area {
+            border: 3px dashed #98151e;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            background: #fafafa;
+            margin-bottom: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-area:hover {
+            background: #fff5f5;
+            border-color: #7a1118;
+        }
+        
+        .upload-area.drag-over {
+            background: #fff5f5;
+            border-color: #7a1118;
+            transform: scale(1.02);
+        }
+        
+        .upload-icon {
+            font-size: 3em;
+            color: #98151e;
+            margin-bottom: 15px;
+        }
+        
+        #archivo-nombre {
+            margin-top: 15px;
+            font-weight: 600;
+            color: #28a745;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        
+        .form-group input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input[type="text"]:focus {
+            outline: none;
+            border-color: #98151e;
+        }
+        
+        .resultado {
+            display: none;
+            background: #d4edda;
+            border: 2px solid #28a745;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+        
+        .resultado.error {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+        
+        .resultado h3 {
+            margin-bottom: 15px;
+        }
+        
+        .resultado.exito h3 {
+            color: #155724;
+        }
+        
+        .resultado.error h3 {
+            color: #721c24;
+        }
+        
+        .resumen-importacion {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .resumen-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid #ddd;
+        }
+        
+        .resumen-item.exito {
+            border-color: #28a745;
+        }
+        
+        .resumen-item.warning {
+            border-color: #ffc107;
+        }
+        
+        .resumen-item.error {
+            border-color: #dc3545;
+        }
+        
+        .resumen-numero {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .resumen-label {
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .errores-detalle {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .errores-detalle h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        
+        .error-item {
+            background: white;
+            padding: 8px;
+            margin-bottom: 5px;
+            border-radius: 3px;
+            font-size: 0.9em;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #98151e;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Importar Productos Masivamente</h1>
+            <a href="/productos/" class="btn btn-primary">Volver a Productos</a>
+        </div>
+        
+        <!-- Instrucciones -->
+        <div class="instrucciones">
+            <h3>Como importar productos desde Excel:</h3>
+            <ol>
+                <li><strong>Descarga la plantilla</strong> de ejemplo haciendo clic en el boton de abajo</li>
+                <li><strong>Completa la plantilla</strong> con tus productos (nombre, precio_compra, precio_venta)</li>
+                <li><strong>Guarda el archivo</strong> en formato .xlsx, .xls o .csv</li>
+                <li><strong>Indica el distribuidor</strong> al que pertenecen estos productos</li>
+                <li><strong>Arrastra o selecciona</strong> el archivo en el area de carga</li>
+                <li><strong>Haz clic en Importar</strong> y espera el resultado</li>
+            </ol>
+            <div style="margin-top: 15px;">
+                <a href="/api/productos/plantilla/" class="btn btn-secondary" download>
+                    Descargar Plantilla Excel
+                </a>
+            </div>
+        </div>
+        
+        <!-- Formato esperado -->
+        <div class="formato-excel">
+            <h2>Formato del archivo Excel:</h2>
+            <p style="margin-top: 10px; color: #666;">Tu archivo debe tener estas columnas (respeta los nombres):</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>nombre</th>
+                        <th>precio_compra</th>
+                        <th>precio_venta</th>
+                        <th>descripcion (opcional)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Martillo</td>
+                        <td>15000</td>
+                        <td>25000</td>
+                        <td>Martillo de carpintero</td>
+                    </tr>
+                    <tr>
+                        <td>Tornillo 1/2</td>
+                        <td>500</td>
+                        <td>800</td>
+                        <td>Tornillo acero inoxidable</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Formulario de importación -->
+        <form id="form-importar">
+            <div class="form-group">
+                <label for="distribuidor">Distribuidor *</label>
+                <input 
+                    type="text" 
+                    id="distribuidor" 
+                    placeholder="Ej: Ferreteria Porras"
+                    required
+                >
+            </div>
+            
+            <div class="upload-area" id="upload-area">
+                <div class="upload-icon">📁</div>
+                <h3>Arrastra tu archivo Excel aqui</h3>
+                <p>o haz clic para seleccionar</p>
+                <input type="file" id="archivo" accept=".xlsx,.xls,.csv" style="display: none;">
+                <div id="archivo-nombre"></div>
+            </div>
+            
+            <button type="submit" class="btn btn-success" id="btn-importar" disabled>
+                Importar Productos
+            </button>
+        </form>
+        
+        <!-- Loading -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Procesando archivo, por favor espera...</p>
+        </div>
+        
+        <!-- Resultado -->
+        <div class="resultado" id="resultado"></div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('upload-area');
+        const archivoInput = document.getElementById('archivo');
+        const archivoNombre = document.getElementById('archivo-nombre');
+        const btnImportar = document.getElementById('btn-importar');
+        const formImportar = document.getElementById('form-importar');
+        const loading = document.getElementById('loading');
+        const resultado = document.getElementById('resultado');
+        
+        // Click en el area de carga
+        uploadArea.addEventListener('click', () => {
+            archivoInput.click();
+        });
+        
+        // Seleccion de archivo
+        archivoInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                const archivo = e.target.files[0];
+                archivoNombre.textContent = `Archivo seleccionado: ${archivo.name}`;
+                btnImportar.disabled = false;
+            }
+        });
+        
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('drag-over');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('drag-over');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+            
+            const archivo = e.dataTransfer.files[0];
+            if (archivo) {
+                archivoInput.files = e.dataTransfer.files;
+                archivoNombre.textContent = `Archivo seleccionado: ${archivo.name}`;
+                btnImportar.disabled = false;
+            }
+        });
+        
+        // Submit del formulario
+        formImportar.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const archivo = archivoInput.files[0];
+            const distribuidor = document.getElementById('distribuidor').value;
+            
+            if (!archivo) {
+                alert('Por favor selecciona un archivo');
+                return;
+            }
+            
+            if (!distribuidor) {
+                alert('Por favor indica el distribuidor');
+                return;
+            }
+            
+            // Mostrar loading
+            loading.classList.add('active');
+            resultado.style.display = 'none';
+            btnImportar.disabled = true;
+            
+            // Crear FormData
+            const formData = new FormData();
+            formData.append('archivo', archivo);
+            formData.append('distribuidor', distribuidor);
+            
+            try {
+                const response = await fetch('/api/productos/importar/', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                loading.classList.remove('active');
+                
+                if (data.success) {
+                    mostrarResultadoExito(data.resumen);
+                } else {
+                    mostrarResultadoError(data.error);
+                }
+                
+            } catch (error) {
+                loading.classList.remove('active');
+                mostrarResultadoError('Error al conectar con el servidor');
+            }
+        });
+        
+        function mostrarResultadoExito(resumen) {
+            resultado.className = 'resultado exito';
+            resultado.style.display = 'block';
+            
+            let html = `
+                <h3>Importacion completada exitosamente</h3>
+                <div class="resumen-importacion">
+                    <div class="resumen-item exito">
+                        <div class="resumen-numero">${resumen.creados}</div>
+                        <div class="resumen-label">Productos Nuevos</div>
+                    </div>
+                    <div class="resumen-item warning">
+                        <div class="resumen-numero">${resumen.actualizados}</div>
+                        <div class="resumen-label">Actualizados</div>
+                    </div>
+                    <div class="resumen-item error">
+                        <div class="resumen-numero">${resumen.errores}</div>
+                        <div class="resumen-label">Errores</div>
+                    </div>
+                    <div class="resumen-item">
+                        <div class="resumen-numero">${resumen.total_procesado}</div>
+                        <div class="resumen-label">Total Procesados</div>
+                    </div>
+                </div>
+            `;
+            
+            if (resumen.errores > 0 && resumen.detalles_errores) {
+                html += `
+                    <div class="errores-detalle">
+                        <h4>Detalles de errores (primeros 10):</h4>
+                        ${resumen.detalles_errores.map(err => `
+                            <div class="error-item">
+                                <strong>Fila ${err.fila}:</strong> ${err.error}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+            
+            html += `
+                <div style="margin-top: 20px;">
+                    <a href="/productos/" class="btn btn-primary">Ver Productos</a>
+                    <button class="btn btn-secondary" onclick="location.reload()">Nueva Importacion</button>
+                </div>
+            `;
+            
+            resultado.innerHTML = html;
+        }
+        
+        function mostrarResultadoError(mensaje) {
+            resultado.className = 'resultado error';
+            resultado.style.display = 'block';
+            resultado.innerHTML = `
+                <h3>Error en la importacion</h3>
+                <p>${mensaje}</p>
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-secondary" onclick="location.reload()">Intentar de Nuevo</button>
+                </div>
+            `;
+            btnImportar.disabled = false;
+        }
+    </script>
+</body>
+</html>
